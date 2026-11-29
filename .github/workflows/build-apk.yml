@@ -38,8 +38,15 @@ jobs:
           elif [ -f "app.html" ]; then
             cp app.html www/index.html
           else
-            echo "Error: index.html or app.html not found in repository root."
-            exit 1
+            FOUND_HTML=$(find . -maxdepth 3 -name "*.html" ! -path "./www/*" ! -path "./node_modules/*" ! -path "./android/*" | head -n 1)
+            if [ -n "$FOUND_HTML" ]; then
+              echo "Using HTML file: $FOUND_HTML"
+              cp "$FOUND_HTML" www/index.html
+            else
+              echo "Error: No .html file found in repository."
+              ls -la
+              exit 1
+            fi
           fi
 
       - name: Initialize Capacitor and add Android platform
