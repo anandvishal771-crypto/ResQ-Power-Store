@@ -38,6 +38,10 @@ jobs:
             cp "$HTML_FILE" www/index.html
           fi
 
+          if [ -f "payment-qr.png" ]; then
+            cp payment-qr.png www/payment-qr.png
+          fi
+
       - name: Initialize Capacitor & Add Android Platform
         run: |
           npm init -y
@@ -61,7 +65,7 @@ jobs:
           cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
           npx cap copy android
           mkdir -p android/app/src/main/assets/public
-          cp www/index.html android/app/src/main/assets/public/index.html
+          cp -r www/* android/app/src/main/assets/public/
           node -e '
             const fs = require("fs");
             const manifestPath = "android/app/src/main/AndroidManifest.xml";
@@ -79,13 +83,13 @@ jobs:
           mkdir -p assets
           ICON_SRC=""
           for candidate in "1000263925.png" "icon.png" "logo.png" "app-icon.png" "assets/icon.png"; do
-            if [ -f "$candidate" ]; then
+            if [ -f "$candidate" ] && [ "$candidate" != "payment-qr.png" ]; then
               ICON_SRC="$candidate"
               break
             fi
           done
           if [ -z "$ICON_SRC" ]; then
-            ICON_SRC=$(find . -maxdepth 3 -name "*.png" ! -path "./node_modules/*" ! -path "./android/*" ! -path "./www/*" | head -n 1 || true)
+            ICON_SRC=$(find . -maxdepth 3 -name "*.png" ! -name "payment-qr.png" ! -path "./node_modules/*" ! -path "./android/*" ! -path "./www/*" | head -n 1 || true)
           fi
 
           if [ -n "$ICON_SRC" ]; then
