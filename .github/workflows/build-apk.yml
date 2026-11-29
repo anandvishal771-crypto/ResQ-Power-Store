@@ -45,7 +45,7 @@ jobs:
           npx cap init "ResQ Power Store" "com.resqpower.storeregister" --web-dir=www
           npx cap add android
 
-      - name: Configure Capacitor & Manifest to Prevent Black Screen
+      - name: Configure Capacitor & Manifest
         run: |
           cat << 'EOF' > capacitor.config.json
           {
@@ -55,14 +55,6 @@ jobs:
             "server": {
               "androidScheme": "http",
               "cleartext": true
-            },
-            "plugins": {
-              "SplashScreen": {
-                "launchShowDuration": 0,
-                "launchAutoHide": true,
-                "backgroundColor": "#06080d",
-                "showSpinner": false
-              }
             }
           }
           EOF
@@ -97,53 +89,34 @@ jobs:
             cp "$ICON_SRC" assets/icon.png
             npm install -D @capacitor/assets
             npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#0b0d11'
-          else
-            echo "No custom PNG icon found in repo; keeping default icon."
           fi
 
-      - name: Fix Duplicate Kotlin Stdlib & SDK Versions
+      - name: Fix Gradle SDK & Kotlin Stdlib Safely
         run: |
-          cat << 'SCRIPT' > fix_gradle.js
-          const fs = require("fs");
-          const path = require("path");
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
 
-          function walk(dir) {
-            if (!fs.existsSync(dir)) return;
-            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-              const full = path.join(dir, entry.name);
-              if (entry.isDirectory()) {
-                walk(full);
-              } else if (entry.name.endsWith(".gradle") || entry.name.endsWith(".gradle.kts") || entry.name.endsWith(".properties")) {
-                let txt = fs.readFileSync(full, "utf8");
-                txt = txt.replace(/org\.jetbrains\.kotlin:kotlin-stdlib-(jdk7|jdk8)(:[0-9a-zA-Z._-]+)?/g, "org.jetbrains.kotlin:kotlin-stdlib");
-                txt = txt.replace(/compileSdkVersion\s*=\s*\d+/g, "compileSdkVersion = 35");
-                txt = txt.replace(/targetSdkVersion\s*=\s*\d+/g, "targetSdkVersion = 35");
-                txt = txt.replace(/compileSdk\s+\d+/g, "compileSdk 35");
-                txt = txt.replace(/targetSdk\s+\d+/g, "targetSdk 35");
-                fs.writeFileSync(full, txt, "utf8");
+            function walk(dir) {
+              if (!fs.existsSync(dir)) return;
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  walk(full);
+                } else if (entry.name.endsWith(".gradle") || entry.name.endsWith(".gradle.kts") || entry.name.endsWith(".properties")) {
+                  let txt = fs.readFileSync(full, "utf8");
+                  txt = txt.replace(/org\.jetbrains\.kotlin:kotlin-stdlib-(jdk7|jdk8)(:[0-9a-zA-Z._-]+)?/g, "org.jetbrains.kotlin:kotlin-stdlib");
+                  txt = txt.replace(/compileSdkVersion\s*=\s*\d+/g, "compileSdkVersion = 35");
+                  txt = txt.replace(/targetSdkVersion\s*=\s*\d+/g, "targetSdkVersion = 35");
+                  txt = txt.replace(/compileSdk\s+\d+/g, "compileSdk 35");
+                  txt = txt.replace(/targetSdk\s+\d+/g, "targetSdk 35");
+                  fs.writeFileSync(full, txt, "utf8");
+                }
               }
             }
-          }
 
-          walk("android");
-
-          const rootGradle = path.join("android", "build.gradle");
-          if (fs.existsSync(rootGradle)) {
-            const extra = `
-          subprojects {
-            configurations.all {
-              resolutionStrategy {
-                force "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
-                force "org.jetbrains.kotlin:kotlin-stdlib-common:1.9.24"
-              }
-            }
-          }
-          `;
-            fs.appendFileSync(rootGradle, extra, "utf8");
-          }
-          SCRIPT
-          node fix_gradle.js
-          rm -f fix_gradle.js
+            walk("android");
+          '
 
       - name: Build Debug APK
         run: |
