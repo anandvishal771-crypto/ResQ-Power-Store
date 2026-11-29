@@ -74,11 +74,11 @@ jobs:
             }
           '
 
-      - name: Update Android App Icon
+      - name: Make Round Transparent App Icon
         run: |
           mkdir -p assets
           ICON_SRC=""
-          for candidate in "icon.png" "logo.png" "app-icon.png" "assets/icon.png"; do
+          for candidate in "1000263925.png" "icon.png" "logo.png" "app-icon.png" "assets/icon.png"; do
             if [ -f "$candidate" ]; then
               ICON_SRC="$candidate"
               break
@@ -89,9 +89,37 @@ jobs:
           fi
 
           if [ -n "$ICON_SRC" ]; then
-            cp "$ICON_SRC" assets/icon.png
+            python3 -c '
+              from PIL import Image, ImageDraw
+              img = Image.open("'"$ICON_SRC"'").convert("RGBA")
+              w, h = img.size
+              size = min(w, h)
+              left = (w - size) // 2
+              top = (h - size) // 2
+              sq = img.crop((left, top, left + size, top + size)).resize((1024, 1024), Image.Resampling.LANCZOS)
+
+              # Outer dark/black ring cleanup if present near border
+              px = sq.load()
+              for y in range(1024):
+                for x in range(1024):
+                  r, g, b, a = px[x, y]
+                  if r < 25 and g < 25 and b < 25 and a > 0:
+                    # keep inner black text "Res Power", only remove outer black ring beyond radius 490
+                    dx = x - 512
+                    dy = y - 512
+                    if (dx*dx + dy*dy) ** 0.5 > 475:
+                      px[x, y] = (0, 0, 0, 0)
+
+              mask = Image.new("L", (1024, 1024), 0)
+              draw = ImageDraw.Draw(mask)
+              # Slightly inset circle so outer border is crisp and clean
+              draw.ellipse((14, 14, 1010, 1010), fill=255)
+
+              sq.putalpha(mask)
+              sq.save("assets/icon.png", "PNG")
+            '
             npm install -D @capacitor/assets
-            npx capacitor-assets generate --android --iconBackgroundColor '#ffffff' --iconBackgroundColorDark '#0b0d11'
+            npx capacitor-assets generate --android --iconBackgroundColor '#00000000' --iconBackgroundColorDark '#00000000'
           fi
 
       - name: Fix Gradle SDK & Kotlin Stdlib Safely
@@ -134,3 +162,4 @@ jobs:
         with:
           name: ResQ-Power-Store-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
