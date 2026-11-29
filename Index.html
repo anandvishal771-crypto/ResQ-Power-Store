@@ -76,6 +76,153 @@
       padding-bottom: 245px;
     }
 
+    body.sub-locked .app button,
+    body.sub-locked .app input,
+    body.sub-locked .app select,
+    body.sub-locked .bottom-nav button,
+    body.sub-locked .bottom-nav .nav-plus-wrap,
+    body.sub-locked .generate-slip-bar button {
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .sub-status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .sub-status-banner.expired {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .sub-status-banner.active-pro {
+      border-color: var(--ok-line);
+      background: var(--ok-bg);
+    }
+
+    .sub-full-popup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 4000;
+      background: #05070c;
+      color: #f8fafc;
+      overflow-y: auto;
+      padding: 18px 16px 36px;
+    }
+
+    .sub-full-popup.show {
+      display: block;
+    }
+
+    .sub-close-top-right {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 4020;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sub-full-inner {
+      max-width: 480px;
+      margin: 28px auto 0;
+      background: #0d1017;
+      border: 1px solid #242b3d;
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .sub-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      margin-bottom: 10px;
+    }
+
+    .sub-badge.expired {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .sub-price-box {
+      background: #141923;
+      border: 1px solid #262f45;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sub-price-amount {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #4ade80;
+    }
+
+    .sub-qr-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .sub-qr-img {
+      width: 190px;
+      height: 190px;
+      object-fit: contain;
+      margin: 8px auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+    }
+
+    .sub-upi-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #141923;
+      border: 1px solid #28324a;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin: 10px 0 14px;
+      font-size: 0.84rem;
+    }
+
     .issue-val {
       color: var(--danger-text);
       font-weight: 700;
@@ -1304,6 +1451,50 @@
     </div>
   </div>
 
+  <!-- Full-Screen Startup Subscription / Trial Popup -->
+  <div class="sub-full-popup" id="subFullPopup" role="dialog" aria-modal="true" aria-labelledby="subPopupHeading">
+    <button type="button" class="sub-close-top-right" id="subCloseTopBtn" aria-label="Close">✕</button>
+    <div class="sub-full-inner">
+      <span class="sub-badge" id="subPopupBadge">7 Days Free Trial</span>
+      <h2 id="subPopupHeading" style="font-size:1.2rem; font-weight:800; margin-bottom:6px;">ResQ Power Store — Monthly Plan</h2>
+      <p id="subPopupDesc" style="font-size:0.84rem; color:#cbd5e1;">7 दिन के फ्री ट्रायल के बाद ऐप के सभी ऑप्शंस इस्तेमाल करने के लिए ₹499/महीना सब्सक्रिप्शन आवश्यक है।</p>
+
+      <div class="sub-price-box">
+        <div>
+          <div style="font-size:0.76rem; color:#94a3b8;">Subscription Validity</div>
+          <div style="font-size:0.95rem; font-weight:700;">1 Month (30 Days Access)</div>
+        </div>
+        <div class="sub-price-amount">₹499<span style="font-size:0.8rem; color:#94a3b8; font-weight:600;"> / month</span></div>
+      </div>
+
+      <div class="sub-qr-card">
+        <div style="font-size:0.82rem; font-weight:800; color:#0f172a;">Scan Google Pay / UPI QR Code</div>
+        <img id="subQrImage" class="sub-qr-img" src="payment-qr.png" alt="Google Pay QR Code" onerror="this.style.display='none'; document.getElementById('subQrFallback').style.display='block';" />
+        <div id="subQrFallback" style="display:none; padding:12px; font-size:0.78rem; color:#475569; background:#f8fafc; border-radius:8px; margin-top:8px;">
+          QR इमेज के लिए repo में <strong>payment-qr.png</strong> रखें या अपनी UPI ID से पेमेंट करें।
+        </div>
+        <div style="font-size:0.72rem; color:#64748b; margin-top:4px;">Pay ₹499 via Google Pay / PhonePe / Paytm / BHIM</div>
+      </div>
+
+      <div class="sub-upi-box">
+        <div style="min-width:0;">
+          <div style="font-size:0.7rem; color:#94a3b8;">UPI ID</div>
+          <strong id="subUpiIdText" style="word-break:break-all;">your-upi-id@okicici</strong>
+        </div>
+        <button type="button" class="btn-outline btn-sm" id="copyUpiBtn" style="background:#1e293b; color:#f8fafc; border-color:#334155;">Copy</button>
+      </div>
+
+      <div style="background:#141923; border:1px solid #262f45; border-radius:12px; padding:12px; margin-bottom:12px;">
+        <label for="subTxnInput" style="color:#cbd5e1; margin-bottom:6px;">Payment UTR / Ref ID (पेमेंट के बाद 1 महीना एक्टिव करें)</label>
+        <input type="text" id="subTxnInput" class="field-in" placeholder="Enter 12-digit UPI UTR / Ref No." style="margin-bottom:8px; background:#0b0d11; color:#ffffff; border-color:#2d3748;" />
+        <button type="button" class="btn-add" id="activateSubBtn" style="width:100%; padding:9px 12px;">Activate 1 Month Plan (₹499)</button>
+        <div id="subActionMsg" style="font-size:0.78rem; margin-top:7px; color:#fbbf24;"></div>
+      </div>
+
+      <button type="button" class="btn-outline" id="subContinueBtn" style="width:100%; padding:9px 12px; background:#1e293b; color:#f8fafc; border-color:#334155;">Continue</button>
+    </div>
+  </div>
+
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
   <aside class="drawer" id="navDrawer" aria-label="Menu">
     <div class="drawer-head">
@@ -1374,6 +1565,11 @@
         </button>
       </div>
       <div class="top-search-results" id="topSlipResults"></div>
+    </div>
+
+    <div class="sub-status-banner" id="subStatusBanner">
+      <span id="subStatusText">7 Days Trial</span>
+      <button type="button" class="btn-primary btn-sm" id="openSubPopupBtn">₹499 / Month</button>
     </div>
 
     <header class="brand-header">
@@ -1587,6 +1783,135 @@
   </div>
 
   <script>
+    const PAYMENT_CONFIG = {
+      upiId: "your-upi-id@okicici",
+      qrImageSrc: "payment-qr.png",
+      amountInr: 499,
+      trialDays: 7,
+      planDays: 30
+    };
+
+    const SUB_STORAGE_KEY = "resq_power_sub_v1";
+
+    function loadSubscriptionState() {
+      const now = Date.now();
+      try {
+        const raw = localStorage.getItem(SUB_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.trialStart) {
+            return {
+              trialStart: Number(parsed.trialStart) || now,
+              paidUntil: Number(parsed.paidUntil) || 0,
+              lastTxn: String(parsed.lastTxn || "")
+            };
+          }
+        }
+      } catch {}
+      const fresh = { trialStart: now, paidUntil: 0, lastTxn: "" };
+      try {
+        localStorage.setItem(SUB_STORAGE_KEY, JSON.stringify(fresh));
+      } catch {}
+      return fresh;
+    }
+
+    let subState = loadSubscriptionState();
+
+    function getSubscriptionStatus() {
+      const now = Date.now();
+      const trialMs = PAYMENT_CONFIG.trialDays * 24 * 60 * 60 * 1000;
+      const trialEnd = subState.trialStart + trialMs;
+
+      if (subState.paidUntil && now < subState.paidUntil) {
+        const daysLeft = Math.max(1, Math.ceil((subState.paidUntil - now) / (24 * 60 * 60 * 1000)));
+        return { accessAllowed: true, mode: "PRO", daysLeft };
+      }
+      if (now < trialEnd) {
+        const daysLeft = Math.max(1, Math.ceil((trialEnd - now) / (24 * 60 * 60 * 1000)));
+        return { accessAllowed: true, mode: "TRIAL", daysLeft };
+      }
+      return { accessAllowed: false, mode: "EXPIRED", daysLeft: 0 };
+    }
+
+    function openSubscriptionPopup(forceShow = false) {
+      const status = getSubscriptionStatus();
+      const popup = document.getElementById("subFullPopup");
+      const badge = document.getElementById("subPopupBadge");
+      const closeBtn = document.getElementById("subCloseTopBtn");
+      const contBtn = document.getElementById("subContinueBtn");
+      const upiText = document.getElementById("subUpiIdText");
+      const qrImg = document.getElementById("subQrImage");
+
+      if (upiText) upiText.textContent = PAYMENT_CONFIG.upiId;
+      if (qrImg && PAYMENT_CONFIG.qrImageSrc) qrImg.src = PAYMENT_CONFIG.qrImageSrc;
+
+      if (status.mode === "PRO") {
+        badge.className = "sub-badge";
+        badge.textContent = `Active Subscription • ${status.daysLeft} Days Left`;
+        closeBtn.style.display = "inline-flex";
+        contBtn.style.display = "block";
+      } else if (status.mode === "TRIAL") {
+        badge.className = "sub-badge";
+        badge.textContent = `7 Days Trial • ${status.daysLeft} Days Left`;
+        closeBtn.style.display = "inline-flex";
+        contBtn.style.display = "block";
+      } else {
+        badge.className = "sub-badge expired";
+        badge.textContent = "Trial Expired — ₹499 / Month Required";
+        closeBtn.style.display = "none";
+        contBtn.style.display = "none";
+      }
+
+      if (popup && (forceShow || !status.accessAllowed || status.mode === "TRIAL")) {
+        popup.classList.add("show");
+      }
+    }
+
+    function closeSubscriptionPopup() {
+      const status = getSubscriptionStatus();
+      if (!status.accessAllowed) {
+        openSubscriptionPopup(true);
+        return;
+      }
+      const popup = document.getElementById("subFullPopup");
+      if (popup) popup.classList.remove("show");
+    }
+
+    function syncSubscriptionLockUI() {
+      const status = getSubscriptionStatus();
+      document.body.classList.toggle("sub-locked", !status.accessAllowed);
+
+      const banner = document.getElementById("subStatusBanner");
+      const statusText = document.getElementById("subStatusText");
+      const openBtn = document.getElementById("openSubPopupBtn");
+
+      if (!banner || !statusText || !openBtn) return;
+      banner.classList.remove("expired", "active-pro");
+
+      if (status.mode === "PRO") {
+        banner.classList.add("active-pro");
+        statusText.textContent = `1 Month Plan Active (${status.daysLeft} days left)`;
+        openBtn.textContent = "Plan Details";
+      } else if (status.mode === "TRIAL") {
+        statusText.textContent = `Free Trial: ${status.daysLeft} / ${PAYMENT_CONFIG.trialDays} days left`;
+        openBtn.textContent = "Buy ₹499 / mo";
+      } else {
+        banner.classList.add("expired");
+        statusText.textContent = "Trial ended — Subscribe ₹499/month to unlock options";
+        openBtn.textContent = "Pay ₹499 Now";
+      }
+    }
+
+    function ensureAccessAllowed() {
+      const status = getSubscriptionStatus();
+      if (!status.accessAllowed) {
+        syncSubscriptionLockUI();
+        openSubscriptionPopup(true);
+        return false;
+      }
+      return true;
+    }
+
     function safeClone(obj) {
       if (typeof structuredClone === "function") {
         try {
@@ -1901,6 +2226,7 @@
     }
 
     function restoreRecycleEntry(binId) {
+      if (!ensureAccessAllowed()) return;
       if (!Array.isArray(state.recycleBin)) return;
       const idx = state.recycleBin.findIndex(e => e.binId === binId);
       if (idx === -1) return;
@@ -1924,6 +2250,7 @@
     }
 
     function permanentDeleteRecycleEntry(binId) {
+      if (!ensureAccessAllowed()) return;
       if (!Array.isArray(state.recycleBin)) return;
       const entry = state.recycleBin.find(e => e.binId === binId);
       if (!entry) return;
@@ -1970,12 +2297,51 @@
       if (splashSlot) splashSlot.innerHTML = getResQLogoHtml(true);
       if (slipSlot) slipSlot.innerHTML = getResQLogoHtml(true);
 
+      syncSubscriptionLockUI();
+
       const splash = document.getElementById("splashScreen");
       if (splash) {
         setTimeout(() => {
           splash.classList.add("hide");
+          openSubscriptionPopup(false);
         }, 2000);
       }
+    });
+
+    document.getElementById("subCloseTopBtn").addEventListener("click", closeSubscriptionPopup);
+    document.getElementById("subContinueBtn").addEventListener("click", closeSubscriptionPopup);
+    document.getElementById("openSubPopupBtn").addEventListener("click", () => openSubscriptionPopup(true));
+
+    document.getElementById("copyUpiBtn").addEventListener("click", () => {
+      const id = PAYMENT_CONFIG.upiId;
+      const msgEl = document.getElementById("subActionMsg");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id).catch(() => {});
+      }
+      if (msgEl) msgEl.textContent = `UPI ID copied: ${id}`;
+    });
+
+    document.getElementById("activateSubBtn").addEventListener("click", () => {
+      const txnInput = document.getElementById("subTxnInput");
+      const msgEl = document.getElementById("subActionMsg");
+      const txn = (txnInput ? txnInput.value : "").trim();
+      if (txn.length < 6) {
+        if (msgEl) msgEl.textContent = "कृपया सही पेमेंट UTR / Ref ID डालें (कम से कम 6 अंक)।";
+        return;
+      }
+      const now = Date.now();
+      const baseTime = Math.max(now, Number(subState.paidUntil) || 0);
+      subState.paidUntil = baseTime + (PAYMENT_CONFIG.planDays * 24 * 60 * 60 * 1000);
+      subState.lastTxn = txn;
+      try {
+        localStorage.setItem(SUB_STORAGE_KEY, JSON.stringify(subState));
+      } catch {}
+      syncSubscriptionLockUI();
+      if (msgEl) msgEl.textContent = "1 महीने (30 दिन) का ₹499 सब्सक्रिप्शन एक्टिव हो गया है।";
+      setTimeout(() => {
+        const popup = document.getElementById("subFullPopup");
+        if (popup) popup.classList.remove("show");
+      }, 650);
     });
 
     function playToneSequence(notes) {
@@ -2132,6 +2498,7 @@
     }
 
     function downloadCurrentSlipPdf() {
+      if (!ensureAccessAllowed()) return;
       const d = lastSlipData || {
         no: document.getElementById("sNo").textContent.trim() || "SLIP-0001",
         time: document.getElementById("sTime").textContent.trim() || new Date().toLocaleString(),
@@ -2546,6 +2913,7 @@
     }
 
     function generateCombinedIssueSlip() {
+      if (!ensureAccessAllowed()) return;
       const trs = t();
       const entries = [...pendingIssueBatch.values()];
       if (!entries.length) return;
@@ -2597,6 +2965,7 @@
     }
 
     function renderTopSlipResults() {
+      if (!ensureAccessAllowed()) return;
       const q = document.getElementById("topSlipSearchInput").value.trim().toLowerCase();
       const box = document.getElementById("topSlipResults");
       if (!q) {
@@ -2628,6 +2997,7 @@
     }
 
     function openSlipFromHistory(histId) {
+      if (!ensureAccessAllowed()) return;
       const h = state.history.find(x => x.id === histId);
       if (!h) return;
       const sameSlipRows = state.history.filter(x => x.slipNo === h.slipNo);
@@ -2667,6 +3037,7 @@
     }
 
     function openDateSlipsModal(isoDate) {
+      if (!ensureAccessAllowed()) return;
       const targetIso = isoDate || todayISO();
       document.getElementById("dateSlipsFilterInput").value = targetIso;
       renderDateSlipsList(targetIso);
@@ -2698,6 +3069,7 @@
     }
 
     function deleteHistoryEntry(histId, filterIso = null) {
+      if (!ensureAccessAllowed()) return;
       const h = state.history.find(x => x.id === histId);
       if (!h) return;
       const label = `${h.slipNo || "Slip"} - ${h.itemName || ""}`;
@@ -2712,6 +3084,7 @@
     }
 
     function openGlobalSearchModal() {
+      if (!ensureAccessAllowed()) return;
       document.getElementById("globalSearchInput").value = "";
       renderGlobalSearchResults();
       document.getElementById("globalSearchModal").classList.add("show");
@@ -2770,6 +3143,7 @@
     }
 
     function focusStockCard(id) {
+      if (!ensureAccessAllowed()) return;
       document.getElementById("globalSearchModal").classList.remove("show");
       openCardIds.add(id);
       renderStockList();
@@ -2879,6 +3253,7 @@
     }
 
     function openDrawer() {
+      if (!ensureAccessAllowed()) return;
       document.getElementById("navDrawer").classList.add("open");
       document.getElementById("drawerBackdrop").classList.add("open");
     }
@@ -2934,6 +3309,7 @@
     }
 
     function toggleCardDropdown(id) {
+      if (!ensureAccessAllowed()) return;
       const willOpen = !openCardIds.has(id);
       if (willOpen) openCardIds.add(id);
       else openCardIds.delete(id);
@@ -3047,6 +3423,7 @@
     }
 
     function applyAction(id, type) {
+      if (!ensureAccessAllowed()) return;
       const trs = t();
       const qtyEl = document.getElementById("qty-" + id);
       const toEl = document.getElementById("to-" + id);
@@ -3232,6 +3609,7 @@
     }
 
     function openListModal(mode) {
+      if (!ensureAccessAllowed()) return;
       closeDrawer();
       activeModalMode = mode;
       renderModalContent(mode);
@@ -3239,6 +3617,7 @@
     }
 
     function showSlip(d) {
+      if (!ensureAccessAllowed()) return;
       if (!d) {
         alert(t().noSlip);
         return;
@@ -3300,6 +3679,7 @@
     }
 
     function deleteItem(id) {
+      if (!ensureAccessAllowed()) return;
       const item = state.items.find(i => i.id === id);
       if (!item || !confirm(t().confirmDelete(item.name))) return;
       moveItemToRecycleBin(item);
@@ -3313,6 +3693,7 @@
     }
 
     function downloadCsv() {
+      if (!ensureAccessAllowed()) return;
       const head = ["Sr.", "Column", "Item", "Details", "Unit", "Total Qty", "Issue (-)", "Remaining"];
       const rows = sortByLowestPctFirst(state.items).map((i, idx) => {
         const tot = Number(i.totalQty) || 0;
@@ -3334,6 +3715,7 @@
     document.getElementById("generateSlipBtn").addEventListener("click", generateCombinedIssueSlip);
 
     document.getElementById("dateSlipsFilterInput").addEventListener("change", (e) => {
+      if (!ensureAccessAllowed()) return;
       renderDateSlipsList(e.target.value);
     });
 
@@ -3344,6 +3726,7 @@
     document.getElementById("drawerSlipBtn").addEventListener("click", () => { closeDrawer(); showSlip(lastSlipData); });
     document.getElementById("drawerCsvBtn").addEventListener("click", () => { closeDrawer(); downloadCsv(); });
     document.getElementById("drawerClearBtn").addEventListener("click", () => {
+      if (!ensureAccessAllowed()) return;
       closeDrawer();
       if (!confirm(t().confirmClear)) return;
       state.items.forEach(it => moveItemToRecycleBin(it));
@@ -3358,7 +3741,10 @@
       playDeleteSound();
     });
 
-    document.getElementById("colFilter").addEventListener("change", renderStockList);
+    document.getElementById("colFilter").addEventListener("change", () => {
+      if (!ensureAccessAllowed()) return;
+      renderStockList();
+    });
 
     document.getElementById("inUnit").addEventListener("change", () => {
       closeAllComboMenus();
@@ -3371,6 +3757,7 @@
 
     document.getElementById("navSearchBtn").addEventListener("click", openGlobalSearchModal);
     document.getElementById("navAddBtn").addEventListener("click", () => {
+      if (!ensureAccessAllowed()) return;
       closeAllComboMenus();
       updateAddFormContext(false);
       document.getElementById("addModal").classList.add("show");
@@ -3390,6 +3777,7 @@
 
     document.getElementById("addForm").addEventListener("submit", function (e) {
       e.preventDefault();
+      if (!ensureAccessAllowed()) return;
       closeAllComboMenus();
       const name = document.getElementById("inName").value.trim();
       const col = document.getElementById("inCol").value.trim();
@@ -3439,6 +3827,7 @@
     function renderAll() {
       const purged = purgeExpiredRecycleBin();
       if (purged) saveState();
+      syncSubscriptionLockUI();
       updateFilter();
       renderDashboardAndCounts();
       renderStockList();
