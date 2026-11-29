@@ -44,7 +44,40 @@ jobs:
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "ResQ Power Store" "com.resqpower.storeregister" --web-dir=www
           npx cap add android
-          npx cap copy android
+
+      - name: Configure Capacitor & Manifest to Prevent Black Screen
+        run: |
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.resqpower.storeregister",
+            "appName": "ResQ Power Store",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "http",
+              "cleartext": true
+            },
+            "plugins": {
+              "SplashScreen": {
+                "launchShowDuration": 0,
+                "launchAutoHide": true,
+                "backgroundColor": "#06080d",
+                "showSpinner": false
+              }
+            }
+          }
+          EOF
+          npx cap sync android
+          node -e '
+            const fs = require("fs");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            if (fs.existsSync(manifestPath)) {
+              let xml = fs.readFileSync(manifestPath, "utf8");
+              if (!xml.includes("android:usesCleartextTraffic=")) {
+                xml = xml.replace("<application", "<application android:usesCleartextTraffic=\"true\"");
+              }
+              fs.writeFileSync(manifestPath, xml, "utf8");
+            }
+          '
 
       - name: Update Android App Icon
         run: |
