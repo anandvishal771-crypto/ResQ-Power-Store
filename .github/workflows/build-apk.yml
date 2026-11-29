@@ -61,7 +61,7 @@ jobs:
             "appName": "ResQ Power",
             "webDir": "www",
             "server": {
-              "androidScheme": "https"
+              "androidScheme": "http"
             }
           }
           EOF
@@ -91,8 +91,8 @@ jobs:
           import android.os.Bundle;
           import android.webkit.WebResourceRequest;
           import android.webkit.WebView;
-          import android.webkit.WebViewClient;
           import com.getcapacitor.BridgeActivity;
+          import com.getcapacitor.BridgeWebViewClient;
 
           public class MainActivity extends BridgeActivity {
             @Override
@@ -100,7 +100,7 @@ jobs:
               super.onCreate(savedInstanceState);
               WebView webView = getBridge().getWebView();
               if (webView != null) {
-                webView.setWebViewClient(new WebViewClient() {
+                webView.setWebViewClient(new BridgeWebViewClient(getBridge()) {
                   @Override
                   public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                     Uri uri = request != null ? request.getUrl() : null;
@@ -116,7 +116,7 @@ jobs:
                       }
                       return true;
                     }
-                    return false;
+                    return super.shouldOverrideUrlLoading(view, request);
                   }
                 });
               }
@@ -127,7 +127,7 @@ jobs:
       - name: Sync Capacitor and build debug APK
         run: |
           npx cap sync android
-          ls -lh android/app/src/main/assets/public/index.html || true
+          ls -lh android/app/src/main/assets/public/index.html
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
