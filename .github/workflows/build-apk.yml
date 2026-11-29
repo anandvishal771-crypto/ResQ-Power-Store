@@ -89,36 +89,30 @@ jobs:
           fi
 
           if [ -n "$ICON_SRC" ]; then
-            python3 -c '
-              from PIL import Image, ImageDraw
-              img = Image.open("'"$ICON_SRC"'").convert("RGBA")
-              w, h = img.size
-              size = min(w, h)
-              left = (w - size) // 2
-              top = (h - size) // 2
-              sq = img.crop((left, top, left + size, top + size)).resize((1024, 1024), Image.Resampling.LANCZOS)
-
-              # Outer dark/black ring cleanup if present near border
-              px = sq.load()
-              for y in range(1024):
-                for x in range(1024):
-                  r, g, b, a = px[x, y]
-                  if r < 25 and g < 25 and b < 25 and a > 0:
-                    # keep inner black text "Res Power", only remove outer black ring beyond radius 490
-                    dx = x - 512
-                    dy = y - 512
-                    if (dx*dx + dy*dy) ** 0.5 > 475:
-                      px[x, y] = (0, 0, 0, 0)
-
-              mask = Image.new("L", (1024, 1024), 0)
-              draw = ImageDraw.Draw(mask)
-              # Slightly inset circle so outer border is crisp and clean
-              draw.ellipse((14, 14, 1010, 1010), fill=255)
-
-              sq.putalpha(mask)
-              sq.save("assets/icon.png", "PNG")
-            '
-            npm install -D @capacitor/assets
+            npm install --no-save sharp @capacitor/assets
+            node -e '
+              const fs = require("fs");
+              const sharp = require("sharp");
+              const src = process.argv[1];
+              (async () => {
+                const size = 1024;
+                const r = 498;
+                const circleSvg = Buffer.from(
+                  `<svg width="${size}" height="${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="#ffffff"/></svg>`
+                );
+                await sharp(src)
+                  .resize(size, size, { fit: "cover" })
+                  .composite([{ input: circleSvg, blend: "dest-in" }])
+                  .png()
+                  .toFile("assets/icon.png");
+                if (!fs.existsSync("assets/icon.png")) {
+                  throw new Error("Failed to generate round icon");
+                }
+              })().catch((err) => {
+                console.error(err);
+                process.exit(1);
+              });
+            ' "$ICON_SRC"
             npx capacitor-assets generate --android --iconBackgroundColor '#00000000' --iconBackgroundColorDark '#00000000'
           fi
 
@@ -162,4 +156,3 @@ jobs:
         with:
           name: ResQ-Power-Store-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
