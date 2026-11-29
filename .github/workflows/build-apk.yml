@@ -45,7 +45,7 @@ jobs:
           npx cap init "ResQ Power Store" "com.resqpower.storeregister" --web-dir=www
           npx cap add android
 
-      - name: Configure Capacitor & Manifest
+      - name: Configure Capacitor, Assets & Manifest
         run: |
           cat << 'EOF' > capacitor.config.json
           {
@@ -58,7 +58,10 @@ jobs:
             }
           }
           EOF
-          npx cap sync android
+          cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
+          npx cap copy android
+          mkdir -p android/app/src/main/assets/public
+          cp www/index.html android/app/src/main/assets/public/index.html
           node -e '
             const fs = require("fs");
             const manifestPath = "android/app/src/main/AndroidManifest.xml";
@@ -93,30 +96,32 @@ jobs:
 
       - name: Fix Gradle SDK & Kotlin Stdlib Safely
         run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
+          cat << 'SCRIPT' > fix_gradle.js
+          const fs = require("fs");
+          const path = require("path");
 
-            function walk(dir) {
-              if (!fs.existsSync(dir)) return;
-              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-                const full = path.join(dir, entry.name);
-                if (entry.isDirectory()) {
-                  walk(full);
-                } else if (entry.name.endsWith(".gradle") || entry.name.endsWith(".gradle.kts") || entry.name.endsWith(".properties")) {
-                  let txt = fs.readFileSync(full, "utf8");
-                  txt = txt.replace(/org\.jetbrains\.kotlin:kotlin-stdlib-(jdk7|jdk8)(:[0-9a-zA-Z._-]+)?/g, "org.jetbrains.kotlin:kotlin-stdlib");
-                  txt = txt.replace(/compileSdkVersion\s*=\s*\d+/g, "compileSdkVersion = 35");
-                  txt = txt.replace(/targetSdkVersion\s*=\s*\d+/g, "targetSdkVersion = 35");
-                  txt = txt.replace(/compileSdk\s+\d+/g, "compileSdk 35");
-                  txt = txt.replace(/targetSdk\s+\d+/g, "targetSdk 35");
-                  fs.writeFileSync(full, txt, "utf8");
-                }
+          function walk(dir) {
+            if (!fs.existsSync(dir)) return;
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                walk(full);
+              } else if (entry.name.endsWith(".gradle") || entry.name.endsWith(".gradle.kts") || entry.name.endsWith(".properties")) {
+                let txt = fs.readFileSync(full, "utf8");
+                txt = txt.replace(/org\.jetbrains\.kotlin:kotlin-stdlib-(jdk7|jdk8)(:[0-9a-zA-Z._-]+)?/g, "org.jetbrains.kotlin:kotlin-stdlib");
+                txt = txt.replace(/compileSdkVersion\s*=\s*\d+/g, "compileSdkVersion = 35");
+                txt = txt.replace(/targetSdkVersion\s*=\s*\d+/g, "targetSdkVersion = 35");
+                txt = txt.replace(/compileSdk\s+\d+/g, "compileSdk 35");
+                txt = txt.replace(/targetSdk\s+\d+/g, "targetSdk 35");
+                fs.writeFileSync(full, txt, "utf8");
               }
             }
+          }
 
-            walk("android");
-          '
+          walk("android");
+          SCRIPT
+          node fix_gradle.js
+          rm -f fix_gradle.js
 
       - name: Build Debug APK
         run: |
