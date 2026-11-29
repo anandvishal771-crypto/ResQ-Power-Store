@@ -41,12 +41,12 @@ jobs:
       - name: Initialize Capacitor & Add Android Platform
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "ResQ Power Store" "com.resqpower.storeregister" --web-dir=www
           npx cap add android
           npx cap copy android
 
-      - name: Fix Duplicate Kotlin Stdlib Classes
+      - name: Fix Duplicate Kotlin Stdlib & SDK Versions
         run: |
           node -e '
             const fs = require("fs");
@@ -56,18 +56,30 @@ jobs:
               for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
                 const full = path.join(dir, entry.name);
                 if (entry.isDirectory()) walk(full);
-                else if (entry.name.endsWith(".gradle") || entry.name.endsWith(".gradle.kts")) {
+                else if (entry.name.endsWith(".gradle") || entry.name.endsWith(".gradle.kts") || entry.name.endsWith(".properties")) {
                   let txt = fs.readFileSync(full, "utf8");
                   txt = txt.replace(/org\.jetbrains\.kotlin:kotlin-stdlib-(jdk7|jdk8)(:[0-9a-zA-Z._-]+)?/g, "org.jetbrains.kotlin:kotlin-stdlib");
-                  if (!txt.includes("kotlin-stdlib-jdk7")) {
-                    txt += `\nsubprojects { configurations.all { resolutionStrategy.force "org.jetbrains.kotlin:kotlin-stdlib:1.8.22" } }\n`;
-                  }
+                  txt = txt.replace(/compileSdkVersion\s*=\s*\d+/g, "compileSdkVersion = 35");
+                  txt = txt.replace(/targetSdkVersion\s*=\s*\d+/g, "targetSdkVersion = 35");
+                  txt = txt.replace(/compileSdk\s+\d+/g, "compileSdk 35");
+                  txt = txt.replace(/targetSdk\s+\d+/g, "targetSdk 35");
                   fs.writeFileSync(full, txt, "utf8");
                 }
               }
             }
             walk("android");
           '
+          cat << 'EOF' >> android/build.gradle
+
+subprojects {
+  configurations.all {
+    resolutionStrategy {
+      force "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
+      force "org.jetbrains.kotlin:kotlin-stdlib-common:1.9.24"
+    }
+  }
+}
+EOF
 
       - name: Build Debug APK
         run: |
