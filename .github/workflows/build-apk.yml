@@ -32,6 +32,7 @@ jobs:
 
       - name: Prepare web assets
         run: |
+          rm -rf www
           mkdir -p www
           if [ -f "index.html" ]; then
             cp index.html www/index.html
@@ -48,12 +49,22 @@ jobs:
               exit 1
             fi
           fi
+          ls -lh www/index.html
 
       - name: Initialize Capacitor and add Android platform
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "ResQ Power" "com.resqpower.stockregister" --web-dir=www
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.resqpower.stockregister",
+            "appName": "ResQ Power",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
           npx cap add android
 
       - name: Fix duplicate Kotlin stdlib dependencies
@@ -80,34 +91,35 @@ jobs:
           import android.os.Bundle;
           import android.webkit.WebResourceRequest;
           import android.webkit.WebView;
+          import android.webkit.WebViewClient;
           import com.getcapacitor.BridgeActivity;
-          import com.getcapacitor.BridgeWebViewClient;
 
           public class MainActivity extends BridgeActivity {
             @Override
             public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
               WebView webView = getBridge().getWebView();
-              webView.setWebViewClient(new BridgeWebViewClient(getBridge()) {
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                  Uri uri = request.getUrl();
-                  String url = uri != null ? uri.toString() : "";
-                  if (url.startsWith("upi://") || url.startsWith("intent://")) {
-                    try {
-                      Intent intent = url.startsWith("intent://")
-                        ? Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
-                        : new Intent(Intent.ACTION_VIEW, uri);
-                      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                      startActivity(intent);
-                      return true;
-                    } catch (Exception e) {
+              if (webView != null) {
+                webView.setWebViewClient(new WebViewClient() {
+                  @Override
+                  public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    Uri uri = request != null ? request.getUrl() : null;
+                    String url = uri != null ? uri.toString() : "";
+                    if (url.startsWith("upi://") || url.startsWith("intent://")) {
+                      try {
+                        Intent intent = url.startsWith("intent://")
+                          ? Intent.parseUri(url, Intent.URI_INTENT_SCHEME)
+                          : new Intent(Intent.ACTION_VIEW, uri);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                      } catch (Exception ignored) {
+                      }
                       return true;
                     }
+                    return false;
                   }
-                  return super.shouldOverrideUrlLoading(view, request);
-                }
-              });
+                });
+              }
             }
           }
           EOF
@@ -115,6 +127,7 @@ jobs:
       - name: Sync Capacitor and build debug APK
         run: |
           npx cap sync android
+          ls -lh android/app/src/main/assets/public/index.html || true
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
